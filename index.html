@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>대사 연습 앱</title>
+
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    margin:0;
+    padding:20px;
+    background:#111;
+    color:white;
+}
+h2 {
+    text-align:center;
+}
+input, textarea {
+    width:100%;
+    font-size:16px;
+    padding:12px;
+    margin-top:10px;
+    border-radius:10px;
+    border:none;
+}
+textarea {
+    height:180px;
+}
+button {
+    width:100%;
+    font-size:18px;
+    padding:15px;
+    margin-top:10px;
+    border-radius:12px;
+    border:none;
+    background:#2a2a2a;
+    color:white;
+}
+.card {
+    background:#1e1e1e;
+    padding:20px;
+    border-radius:15px;
+    margin-top:20px;
+}
+.line {
+    font-size:22px;
+    margin-top:10px;
+}
+.hidden {
+    display:none;
+}
+.small {
+    font-size:14px;
+    opacity:0.7;
+}
+</style>
+</head>
+<body>
+
+<h2>🎬 대사 연습</h2>
+
+<div class="small">내 역할 이름</div>
+<input id="myRole" placeholder="예: 조판수">
+
+<div class="small">대본 입력 (이름: 대사)</div>
+<textarea id="scriptText" placeholder="이강희: 왜 전화 안 받아?
+조판수: 죄송합니다 형님
+이강희: 어디야?
+조판수: 밖입니다"></textarea>
+
+<button onclick="loadScript()">대본 불러오기</button>
+<button onclick="startPractice()">연습 시작</button>
+<button onclick="prevLine()">이전</button>
+<button onclick="nextLine()">다음</button>
+<button onclick="showMyLine()">내 대사 보기</button>
+
+<div class="card">
+    <div id="partner" class="line">대본을 입력하세요</div>
+    <div id="mine" class="line hidden"></div>
+</div>
+
+<script>
+let script = [];
+let index = 0;
+let myRole = "";
+
+function loadScript() {
+    const text = document.getElementById("scriptText").value;
+    const lines = text.split("\n");
+    script = [];
+
+    lines.forEach(line => {
+        let match = line.match(/^(.+?):\s*(.+)$/);
+        if(match) {
+            script.push({
+                role: match[1].trim(),
+                text: match[2].trim()
+            });
+        }
+    });
+
+    alert("대본 로드 완료: " + script.length + "줄");
+}
+
+function startPractice() {
+    myRole = document.getElementById("myRole").value.trim();
+    if(!myRole) {
+        alert("내 역할 입력");
+        return;
+    }
+    index = 0;
+    nextLine();
+}
+
+function nextLine() {
+    while(index < script.length) {
+        let line = script[index];
+        index++;
+
+        if(line.role !== myRole) {
+            showPartner(line);
+            return;
+        }
+    }
+    document.getElementById("partner").innerText = "끝";
+}
+
+function prevLine() {
+    index -= 2;
+    if(index < 0) index = 0;
+    nextLine();
+}
+
+function showPartner(line) {
+    document.getElementById("partner").innerText =
+        line.role + ": " + line.text;
+
+    document.getElementById("mine").classList.add("hidden");
+
+    speak(line.text);
+}
+
+function showMyLine() {
+    for(let i=index; i<script.length; i++) {
+        if(script[i].role === myRole) {
+            let el = document.getElementById("mine");
+            el.innerText = myRole + ": " + script[i].text;
+            el.classList.remove("hidden");
+            return;
+        }
+    }
+}
+
+function speak(text) {
+    speechSynthesis.cancel();
+    let utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "ko-KR";
+    utter.rate = 0.95;
+    speechSynthesis.speak(utter);
+}
+</script>
+
+</body>
+</html>
